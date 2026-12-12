@@ -5,7 +5,6 @@
 #include "prerelease.h"
 #include "offline_data.h"
 #include "alt_art.h"
-#include "app_path.h"
 #include "prefs.h"
 #include "card_language.h"
 #include "card_info.h"
@@ -13,8 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
-
-#define CONFIG_FILE "settings.conf"
 
 // main.c：为槽位异步加载卡图（含先行卡本地异步读、内存/磁盘缓存、网络回退）
 extern void load_card_image(GtkWidget *slot, int img_id, SoupSession *session);
@@ -192,66 +189,15 @@ static void load_directory_config(GKeyFile *keyfile, const char *key, char **out
 
 // 加载导入导出目录配置
 void load_io_config(char **last_export_dir, char **last_import_dir, char **last_deck_sheet_dir) {
-    char *config_path;
-    
-    if (is_portable_mode()) {
-        // 便携模式
-        const char *prog_dir = get_program_directory();
-        config_path = g_build_filename(prog_dir, CONFIG_FILE, NULL);
-    } else {
-        // 系统安装模式：使用 XDG_CONFIG_HOME
-        const char *config_home = g_get_user_config_dir();
-        config_path = g_build_filename(config_home, "ygo-deck-builder", CONFIG_FILE, NULL);
-        // 确保配置目录存在
-        char *config_dir = g_path_get_dirname(config_path);
-        g_mkdir_with_parents(config_dir, 0755);
-        g_free(config_dir);
-    }
-    
-    GKeyFile *keyfile = g_key_file_new();
-    GError *error = NULL;
-    
-    if (g_key_file_load_from_file(keyfile, config_path, G_KEY_FILE_NONE, &error)) {
-        // 加载导出目录
-        load_directory_config(keyfile, "LastExportDirectory", last_export_dir);
-        
-        // 加载导入目录
-        load_directory_config(keyfile, "LastImportDirectory", last_import_dir);
-
-        // 加载生成卡表目录
-        load_directory_config(keyfile, "LastDeckSheetDirectory", last_deck_sheet_dir);
-    } else if (error) {
-        g_error_free(error);
-    }
-    
-    g_key_file_free(keyfile);
-    g_free(config_path);
+    g_autoptr(GKeyFile) keyfile = prefs_load();
+    load_directory_config(keyfile, "LastExportDirectory", last_export_dir);
+    load_directory_config(keyfile, "LastImportDirectory", last_import_dir);
+    load_directory_config(keyfile, "LastDeckSheetDirectory", last_deck_sheet_dir);
 }
 
 // 保存导入导出目录配置
 void save_io_config(const char *last_export_dir, const char *last_import_dir, const char *last_deck_sheet_dir) {
-    char *config_path;
-    
-    if (is_portable_mode()) {
-        // 便携模式
-        const char *prog_dir = get_program_directory();
-        config_path = g_build_filename(prog_dir, CONFIG_FILE, NULL);
-    } else {
-        // 系统安装模式：使用 XDG_CONFIG_HOME
-        const char *config_home = g_get_user_config_dir();
-        config_path = g_build_filename(config_home, "ygo-deck-builder", CONFIG_FILE, NULL);
-        // 确保配置目录存在
-        char *config_dir = g_path_get_dirname(config_path);
-        g_mkdir_with_parents(config_dir, 0755);
-        g_free(config_dir);
-    }
-    
-    GKeyFile *keyfile = g_key_file_new();
-    
-    // 尝试加载现有配置
-    g_key_file_load_from_file(keyfile, config_path, G_KEY_FILE_NONE, NULL);
-    
-    // 设置新值
+    g_autoptr(GKeyFile) keyfile = prefs_load();
     if (last_export_dir) {
         g_key_file_set_string(keyfile, "Directories", "LastExportDirectory", last_export_dir);
     }
@@ -262,15 +208,7 @@ void save_io_config(const char *last_export_dir, const char *last_import_dir, co
         g_key_file_set_string(keyfile, "Directories", "LastDeckSheetDirectory", last_deck_sheet_dir);
     }
     
-    // 保存到文件
-    GError *error = NULL;
-    if (!g_key_file_save_to_file(keyfile, config_path, &error)) {
-        g_warning("无法保存配置: %s", error->message);
-        g_error_free(error);
-    }
-    
-    g_key_file_free(keyfile);
-    g_free(config_path);
+    prefs_save(keyfile);
 }
 
 // 加载离线数据开关状态
@@ -295,65 +233,20 @@ void save_prerelease_enabled_state(gboolean enabled) {
 
 // 加载个人信息中的 Konami ID
 char* load_personal_konami_id(void) {
-    char *config_path;
-
-    if (is_portable_mode()) {
-        const char *prog_dir = get_program_directory();
-        config_path = g_build_filename(prog_dir, CONFIG_FILE, NULL);
-    } else {
-        const char *config_home = g_get_user_config_dir();
-        config_path = g_build_filename(config_home, "ygo-deck-builder", CONFIG_FILE, NULL);
-    }
-
-    GKeyFile *keyfile = g_key_file_new();
-    GError *error = NULL;
-    char *konami_id = NULL;
-
-    if (g_key_file_load_from_file(keyfile, config_path, G_KEY_FILE_NONE, &error)) {
-        konami_id = g_key_file_get_string(keyfile, "PersonalInfo", "KonamiId", NULL);
-        if (konami_id && !*konami_id) {
-            g_clear_pointer(&konami_id, g_free);
-        }
-    } else if (error) {
-        g_error_free(error);
-    }
-
-    g_key_file_free(keyfile);
-    g_free(config_path);
-
+    char *konami_id = prefs_get_string("PersonalInfo", "KonamiId");
+    if (konami_id && !*konami_id)
+        g_clear_pointer(&konami_id, g_free);
     return konami_id;
 }
 
 // 保存个人信息中的 Konami ID
 void save_personal_konami_id(const char *konami_id) {
-    char *config_path;
-
-    if (is_portable_mode()) {
-        const char *prog_dir = get_program_directory();
-        config_path = g_build_filename(prog_dir, CONFIG_FILE, NULL);
-    } else {
-        const char *config_home = g_get_user_config_dir();
-        config_path = g_build_filename(config_home, "ygo-deck-builder", CONFIG_FILE, NULL);
-        char *config_dir = g_path_get_dirname(config_path);
-        g_mkdir_with_parents(config_dir, 0755);
-        g_free(config_dir);
-    }
-
-    GKeyFile *keyfile = g_key_file_new();
-    g_key_file_load_from_file(keyfile, config_path, G_KEY_FILE_NONE, NULL);
-
+    g_autoptr(GKeyFile) keyfile = prefs_load();
     if (konami_id && *konami_id) {
         g_key_file_set_string(keyfile, "PersonalInfo", "KonamiId", konami_id);
     } else {
         g_key_file_remove_key(keyfile, "PersonalInfo", "KonamiId", NULL);
     }
 
-    GError *error = NULL;
-    if (!g_key_file_save_to_file(keyfile, config_path, &error)) {
-        g_warning("无法保存个人信息配置: %s", error->message);
-        g_error_free(error);
-    }
-
-    g_key_file_free(keyfile);
-    g_free(config_path);
+    prefs_save(keyfile);
 }

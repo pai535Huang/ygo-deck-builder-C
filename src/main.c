@@ -51,11 +51,6 @@
 #include "json_utils.h"
 #include "ui_language.h"
 
-// 全局变量：程序所在目录
-static char *program_directory = NULL;
-// 全局变量：是否为便携模式（数据文件在程序目录下）
-static gboolean portable_mode = FALSE;
-
 // 全局变量：缓存最后导出和导入的目录
 static char *last_export_directory = NULL;
 static char *last_import_directory = NULL;
@@ -107,38 +102,12 @@ gboolean has_active_filter(void) {
            (filter_state.field_text && *filter_state.field_text);
 }
 
-// 配置文件路径
-#define CONFIG_FILE "settings.conf"
-
-/**
- * 获取程序所在目录
- * 返回值不需要释放，是全局变量
- */
-const char* get_program_directory(void) {
-    return program_directory;
-}
-
-/**
- * 检查是否为便携模式
- * 如果程序目录下存在 .portable 文件，则使用便携模式
- */
-gboolean is_portable_mode(void) {
-    return portable_mode;
-}
-
 /**
  * 获取禁限卡表文件的完整路径
  * 返回值需要调用者使用 g_free() 释放
  */
 static gchar *get_forbidden_list_path(const char *filename) {
-    if (portable_mode) {
-        // 便携模式：使用程序目录
-        return g_build_filename(program_directory, "data", filename, NULL);
-    } else {
-        // 系统安装模式：使用 XDG_DATA_HOME
-        const char *data_home = g_get_user_data_dir();
-        return g_build_filename(data_home, "ygo-deck-builder", filename, NULL);
-    }
+    return g_build_filename(g_get_user_data_dir(), "ygo-deck-builder", filename, NULL);
 }
 
 // 通过 DnD 传递简单字符串 payload，例如 "main:12"
@@ -3993,30 +3962,6 @@ static void on_activate(GApplication *app, gpointer user_data) {
 int
 main(int argc, char *argv[])
 {
-    // 获取程序所在目录
-    if (argc > 0 && argv[0]) {
-        char *exe_path = g_find_program_in_path(argv[0]);
-        if (!exe_path) {
-            exe_path = g_strdup(argv[0]);
-        }
-        program_directory = g_path_get_dirname(exe_path);
-        g_free(exe_path);
-    }
-    if (!program_directory) {
-        program_directory = g_get_current_dir();
-    }
-    
-    // 检测便携模式：如果程序目录下存在 .portable 文件
-    gchar *portable_marker = g_build_filename(program_directory, ".portable", NULL);
-    portable_mode = g_file_test(portable_marker, G_FILE_TEST_EXISTS);
-    g_free(portable_marker);
-    
-    if (portable_mode) {
-        g_message("Running in portable mode (data in program directory)");
-    } else {
-        g_message("Running in system install mode (using XDG directories)");
-    }
-    
     ui_language_init();
     g_autoptr(AdwApplication) app = adw_application_new(
         "com.pai535.YGODeckBuilder", G_APPLICATION_DEFAULT_FLAGS);

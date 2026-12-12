@@ -1,7 +1,6 @@
 #include "alt_art.h"
 #include "alt_art_index.h"
 #include "offline_data.h"
-#include "app_path.h"
 #include <json-glib/json-glib.h>
 #include <libsoup/soup.h>
 #include <gio/gio.h>
@@ -61,10 +60,6 @@ static gchar *get_alt_art_cache_path(void) {
 }
 
 static gchar *get_alt_art_choices_path(void) {
-    if (is_portable_mode()) {
-        const char *prog_dir = get_program_directory();
-        return g_build_filename(prog_dir, ALT_ART_CHOICES_FILE, NULL);
-    }
     return g_build_filename(g_get_user_config_dir(), "ygo-deck-builder",
                             ALT_ART_CHOICES_FILE, NULL);
 }

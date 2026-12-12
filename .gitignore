@@ -32,3 +32,12 @@ release_notes.md
 # Local scratch output and agent working files
 outputs/
 .workbuddy-ai/
+
+# Debian build output
+/obj-*/
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.substvars
+/debian/*.debhelper.log
+/debian/ygo-deck-builder/

@@ -1,0 +1,28 @@
+Source: ygo-deck-builder
+Section: games
+Priority: optional
+Maintainer: pai535Huang <hjk656@163.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ meson (>= 0.59),
+ ninja-build,
+ pkg-config,
+ libglib2.0-dev,
+ libgtk-4-dev (>= 4.14),
+ libadwaita-1-dev (>= 1.5),
+ libjson-glib-dev,
+ libsoup-3.0-dev,
+ libgdk-pixbuf-2.0-dev,
+ libarchive-dev,
+ libsqlite3-dev,
+ libxml2-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/pai535Huang/ygo-deck-builder-C
+
+Package: ygo-deck-builder
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ca-certificates
+Description: Yu-Gi-Oh! deck editor for Linux
+ YGODBR supports online and offline card searches, deck editing,
+ alternative artwork, banlists, YDK import and export, and PDF deck sheets.

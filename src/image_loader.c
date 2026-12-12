@@ -1,6 +1,5 @@
 #include "image_loader.h"
 #include "deck_slot.h"
-#include "app_path.h"
 #include "pixbuf_utils.h"
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <glib/gstdio.h>
@@ -240,9 +239,7 @@ void init_image_cache(void) {
 
     pending_downloads = g_hash_table_new(g_direct_hash, g_direct_equal);
     download_queue = g_queue_new();
-    cache_dir = is_portable_mode()
-        ? g_build_filename(get_program_directory(), "img", NULL)
-        : g_build_filename(g_get_user_cache_dir(), "ygo-deck-builder", "images", NULL);
+    cache_dir = g_build_filename(g_get_user_cache_dir(), "ygo-deck-builder", "images", NULL);
     thumb_cache_dir = g_build_filename(cache_dir, "thumbs", NULL);
     g_mkdir_with_parents(thumb_cache_dir, 0755);
     schedule_disk_cleanup(cache_dir);

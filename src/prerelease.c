@@ -1,5 +1,4 @@
 #include "prerelease.h"
-#include "app_path.h"
 #include "data_directory.h"
 #include <errno.h>
 #include <libsoup/soup.h>
@@ -121,15 +120,7 @@ static gboolean prerelease_cache_ensure_loaded_locked(void) {
  * 获取先行卡数据目录的绝对路径
  */
 static gchar *get_prerelease_data_dir(void) {
-    if (is_portable_mode()) {
-        // 便携模式
-        const char *prog_dir = get_program_directory();
-        return g_build_filename(prog_dir, "data", "pre-release", NULL);
-    } else {
-        // 系统安装模式：使用 XDG_DATA_HOME
-        const char *data_home = g_get_user_data_dir();
-        return g_build_filename(data_home, "ygo-deck-builder", "pre-release", NULL);
-    }
+    return g_build_filename(g_get_user_data_dir(), "ygo-deck-builder", "pre-release", NULL);
 }
 
 /**

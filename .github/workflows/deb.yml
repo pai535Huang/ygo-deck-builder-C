@@ -1,0 +1,72 @@
+name: Ubuntu deb
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies from debian/control
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential dpkg-dev fakeroot desktop-file-utils
+          sudo apt-get build-dep -y ./
+      - name: Check package and tag versions
+        run: |
+          version=$(meson introspect --projectinfo meson.build | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          package=$(dpkg-parsechangelog -S Version)
+          echo "Meson $version, Debian $package, Git $GITHUB_REF"
+          test "${package%-*}" = "$version"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+      - name: Build and run unit tests
+        run: dpkg-buildpackage -us -uc -b
+      - name: Install and verify package
+        run: |
+          deb="../ygo-deck-builder_$(dpkg-parsechangelog -S Version)_amd64.deb"
+          dpkg-deb --info "$deb"
+          sudo apt-get install -y "$deb"
+          test -x /usr/bin/ygo-deck-builder
+          id=com.pai535.YGODeckBuilder
+          desktop-file-validate "/usr/share/applications/$id.desktop"
+          grep -Fx 'Exec=/usr/bin/ygo-deck-builder' "/usr/share/applications/$id.desktop"
+          test -s "/usr/share/icons/hicolor/scalable/apps/$id.svg"
+          mkdir dist
+          cp "$deb" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-24.04-amd64
+          path: dist/*.deb
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ubuntu-24.04-amd64
+      - name: Attach deb to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" ./*.deb
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ./*.deb
+          fi

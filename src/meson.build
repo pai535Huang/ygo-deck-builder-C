@@ -3,7 +3,7 @@ gnome = import('gnome')
 app_resources = gnome.compile_resources(
   'ygo-resources',
   '../resources/ygo-resources.gresource.xml',
-  source_dir: '../resources',
+  source_dir: ['../resources', '../data'],
   c_name: 'ygo_resources'
 )
 

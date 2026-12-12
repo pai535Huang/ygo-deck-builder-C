@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1252 1252" width="512" height="512">
+  <title>YGODBR</title>
+  <g id="cards">
+    <rect fill="#19c2b6" x="113" y="196" width="600" height="730" rx="94" transform="rotate(-25 413 561)"/>
+    <rect fill="#a24cdb" x="539" y="196" width="600" height="730" rx="94" transform="rotate(25 839 561)"/>
+    <rect fill="#0c51cd" x="289" y="268" width="674" height="824" rx="94"/>
+  </g>
+  <g id="puzzle" fill="#ffca29">
+    <path fill-rule="evenodd" d="M347 511H558V539H698V514H848L606 988Z
+      M420 555H527V581H701V558H776L606 898Z"/>
+    <g id="eye" transform="translate(602 680) scale(.94) translate(-602 -680)" fill="#00f5ff">
+      <path d="M480 623C510 632 549 594 601 594S691 633 733 622Q746 619 737 632C707 675 659 616 601 617S507 679 480 623Z"/>
+      <path fill-rule="evenodd" d="M496 681Q603 593 709 670L725 671L715 692Q704 689 694 694Q598 756 496 681Z
+        M526 681Q602 624 676 679Q603 731 526 681Z"/>
+      <circle cx="602" cy="677" r="24"/>
+      <path d="M576 716Q573 737 563 747L581 823Q583 826 585 821L596 717Z
+        M598 717L618 713C621 751 642 774 657 761C665 753 655 744 652 751C644 768 631 738 651 733C679 726 696 763 670 778C632 799 605 760 598 717Z"/>
+    </g>
+    <g id="projection" stroke="#00f5ff" stroke-width="11">
+      <path d="M716 520L758 448M798 520L822 479" fill="none"/>
+      <path d="M700 520H821L787 592H746V568H700Z" fill="#00989e"/>
+    </g>
+    <path id="piece" d="M739 409H775V367H893V407L840 484H809V452H739Z"/>
+  </g>
+</svg>

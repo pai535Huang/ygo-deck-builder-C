@@ -3,6 +3,10 @@
 
 #include <glib.h>
 
+// 批量读写 settings.conf。调用者负责释放返回的 GKeyFile。
+GKeyFile *prefs_load(void);
+gboolean prefs_save(GKeyFile *keyfile);
+
 /**
  * 读取 settings.conf 中的布尔配置。
  * 配置文件或键不存在时返回 default_value。

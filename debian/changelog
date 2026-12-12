@@ -1,0 +1,5 @@
+ygo-deck-builder (0.2.6-1) unstable; urgency=medium
+
+  * Initial Debian packaging with desktop launcher and scalable icon.
+
+ -- pai535Huang <hjk656@163.com>  Sat, 12 Dec 2026 21:25:00 +0800

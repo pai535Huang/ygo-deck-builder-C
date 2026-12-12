@@ -1,5 +1,4 @@
 #include "card_language.h"
-#include "app_path.h"
 #include "ui_language.h"
 
 #include <glib/gstdio.h>
@@ -282,9 +281,8 @@ gboolean card_show_english_preview(GtkLabel *label, SoupSession *session, int ci
         return FALSE;
 
     g_autofree char *filename = g_strdup_printf("%d.conf", cid);
-    g_autofree char *path = is_portable_mode()
-        ? g_build_filename(get_program_directory(), "english-card-text", filename, NULL)
-        : g_build_filename(g_get_user_cache_dir(), "ygo-deck-builder", "english-card-text", filename, NULL);
+    g_autofree char *path = g_build_filename(g_get_user_cache_dir(), "ygo-deck-builder",
+                                            "english-card-text", filename, NULL);
     g_autoptr(GKeyFile) cached = g_key_file_new();
     if (g_key_file_load_from_file(cached, path, G_KEY_FILE_NONE, NULL) &&
         display_official_text(label, cached, metadata))

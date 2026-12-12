@@ -1,5 +1,5 @@
 project('ygo-deck-builder', 'c',
-  version: '0.2.5',
+  version: '0.2.6',
   license: 'MIT',
   meson_version: '>=0.59.0',
   default_options: [
@@ -12,8 +12,8 @@ project_id = 'com.pai535.YGODeckBuilder'
 project_name = 'YGODBR'
 
 glib_dep = dependency('glib-2.0')
-gtk4_dep = dependency('gtk4', version: '>=4.8')
-adw_dep = dependency('libadwaita-1', version: '>=1.2')
+gtk4_dep = dependency('gtk4', version: '>=4.14')
+adw_dep = dependency('libadwaita-1', version: '>=1.5')
 json_glib_dep = dependency('json-glib-1.0')
 libsoup_dep = dependency('libsoup-3.0')
 gdk_pixbuf_dep = dependency('gdk-pixbuf-2.0')
@@ -64,7 +64,6 @@ test('alt_art_index', test_alt_art_index)
 # 单元测试：异画映射加载与“默认异画”选择持久化
 test_alt_art = executable('test_alt_art',
   'tests/test_alt_art.c',
-  'tests/test_app_path_stub.c',
   'src/alt_art.c',
   'src/alt_art_index.c',
   'src/offline_data.c',
@@ -78,7 +77,6 @@ test('alt_art', test_alt_art)
 # 单元测试：取消“启用先行卡”后清空本地先行卡数据
 test_prerelease_clear = executable('test_prerelease_clear',
   'tests/test_prerelease_clear.c',
-  'tests/test_app_path_stub.c',
   'src/prerelease.c',
   'src/archive_path.c',
   'src/data_directory.c',
@@ -90,7 +88,6 @@ test('prerelease_clear', test_prerelease_clear)
 # 单元测试：settings.conf 布尔配置默认值与持久化
 test_prefs = executable('test_prefs',
   'tests/test_prefs.c',
-  'tests/test_app_path_stub.c',
   'src/prefs.c',
   include_directories: ['src'],
   dependencies: [glib_dep],
@@ -100,7 +97,6 @@ test('prefs', test_prefs)
 # 单元测试：strings.conf 解析与缓存（字段筛选性能修复）
 test_card_info = executable('test_card_info',
   'tests/test_card_info.c',
-  'tests/test_app_path_stub.c',
   'src/card_info.c',
   include_directories: ['src'],
   dependencies: [glib_dep],
@@ -117,4 +113,9 @@ desktop_file = configure_file(
   configuration: desktop_conf,
   install: true,
   install_dir: get_option('datadir') / 'applications'
+)
+
+install_data(
+  'data/' + project_id + '.svg',
+  install_dir: get_option('datadir') / 'icons/hicolor/scalable/apps',
 )
